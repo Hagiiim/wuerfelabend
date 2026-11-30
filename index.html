@@ -228,7 +228,7 @@ img.art{width:100%;height:100%;display:block;object-fit:contain}
 @media (max-width:520px){.top-actions{gap:4px}.top-actions .icon-btn{min-width:34px;height:36px;padding:0 7px}.top .chip-code{padding-inline:6px;letter-spacing:.08em}}
 @media (max-width:480px){body.in-table .top .brand{font-size:0;gap:0}}
 .chat-head h2:focus{outline:none}
-#leave-ov{z-index:30}.leave-card{width:min(100%,380px);box-sizing:border-box;text-align:center;justify-items:center}.leave-card h2{margin:0;text-wrap:balance}.leave-card p{margin:0;color:var(--muted)}.leave-row{justify-content:center}
+#leave-ov{z-index:30}.quit-btn{color:var(--text)}.quit-btn:hover{border-color:#e0453a;color:#ff8a7a}.top-actions .icon-btn{white-space:nowrap}@media (max-width:999px){.quit-btn .lbl-long{display:none}}@media (max-width:700px){.icon-btn .lbl-long{display:none}}@media (max-width:560px){.top-actions{gap:4px}.top-actions .icon-btn{min-width:34px;height:36px;padding:0 7px}}@media (max-width:780px){.is-app .top-actions .lbl-long{display:none}}@media (max-width:600px){body.is-app.in-table .top .brand{font-size:0;gap:0}}@media (max-width:420px){.top-actions{gap:2px}.top-actions .icon-btn{min-width:30px;padding:0 5px}.top .chip-code{padding-inline:4px;letter-spacing:.04em}}.leave-card{width:min(100%,380px);box-sizing:border-box;text-align:center;justify-items:center}.leave-card h2{margin:0;text-wrap:balance}.leave-card p{margin:0;color:var(--muted)}.leave-row{justify-content:center}
 .holo-card{justify-items:center;text-align:center;width:min(100%,400px)}
 .holo-card h2{margin:0;text-wrap:balance}.holo-card p{margin:0;color:var(--muted);max-width:32ch}
 .holo-kicker{text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:.72rem;color:var(--brass)}
@@ -591,6 +591,7 @@ img.art{width:100%;height:100%;display:block;object-fit:contain}
     <button id="btn-atmo" class="icon-btn" type="button" aria-pressed="false" title="Atmo-Geräusche an/aus" aria-label="Atmo-Geräusche an/aus"></button>
     <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" title="Ton an/aus" aria-label="Ton an/aus"></button>
     <button id="btn-leave" class="icon-btn" type="button" hidden><span data-ico="B8">✕</span><span class="lbl-long">Tisch verlassen</span></button>
+    <button id="btn-quit" class="icon-btn quit-btn" type="button" hidden title="Kniffelrunde beenden" aria-label="Kniffelrunde beenden"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="ui-ic"><path d="M12 3v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="lbl-long">Beenden</span></button>
   </div>
 </header>
 
@@ -1609,6 +1610,7 @@ function startSolo(restoreG){
   becomeHost(S.G); addBot();
 }
 const CL=[ // Änderungsprotokoll: neueste Version zuerst. Bei jeder neuen Version oben einen Eintrag ergänzen.
+  {v:96,d:'30.11.2026',items:['Desktop-App: Knopf „Beenden“ oben rechts, damit man auch im Vollbild ohne Alt + F4 herauskommt.']},
   {v:95,d:'30.11.2026',items:['Neu: „Was ist neu?“ auf der Startseite zeigt alle Änderungen. Nach einem Update erscheint die Liste einmal von selbst.','Neu: kleine Startanimation mit rollenden Würfeln. Abschaltbar unter Aussehen → Startanimation.']},
   {v:94,d:'29.11.2026',items:['Der rote Casino-Würfel gehört jetzt nur noch zum Glücksmodus. Bots bekommen ihn nicht mehr im normalen Spiel.','Lobby: „+ Bot“ und „Spiel starten“ stehen jetzt ganz oben, kein Scrollen mehr.','Beim Verlassen eines Tisches kommt erst eine Nachfrage.']},
   {v:93,d:'28.11.2026',items:['Bots tauschen ihre Würfel nicht mehr endlos hin und her, sondern entscheiden sich einmal pro Wurf.']},
@@ -1646,14 +1648,25 @@ function clTry(){ if(S.mode!=='start') return; // nicht über andere Fenster (Ga
   if(busy){ setTimeout(clTry,1500); return; } clOpen('new'); }
 setTimeout(()=>{ if(window.__introReady) window.__introReady(); clBoot(); },0); // läuft erst, wenn das ganze Spielskript fertig ist
 { const io=$('#intro-on'); if(io){ io.checked=store.get('intro')!=='0'; io.addEventListener('change',()=>store.set('intro',io.checked?'1':'0')); } }
+const IS_APP=/\bKniffelrunde\/[\d.]+ .*\bElectron\//.test(navigator.userAgent)&&window.top===window&&!window.claude; // nur unsere Desktop-App (nicht Claude-Desktop, nicht eingebettet)
+let LEAVE_KIND='leave';
+{ const q=$('#btn-quit'); if(q&&IS_APP){ q.hidden=false; document.body.classList.add('is-app'); } }
 function leaveText(){ const G=S.G; // Text der Nachfrage passend zur Lage
+  if(LEAVE_KIND==='quit'){ if(S.mode!=='table') return 'Das Fenster wird geschlossen.'; if(!G||G.ph!=='play') return 'Du verlässt den Tisch, dann wird das Fenster geschlossen.'; }
   if(!G||G.ph!=='play') return 'Du gehst zurück zur Startseite.';
   if(seatOf(S.cid)<0) return 'Du schaust dann nicht mehr zu.';
   return G.pl.some(p=>!p.b&&!p.off&&p.k!==S.cid) ? 'Die Partie läuft ohne dich weiter. Du bekommst dafür keine Erfahrungspunkte.' : 'Die Partie wird abgebrochen und zählt nicht.'; }
-function leaveAsk(){ // Nachfrage statt sofort verlassen
-  const ov=$('#leave-ov'); if(!ov) return leaveTable();
+function leaveAsk(kind){ // Nachfrage statt sofort verlassen (kind 'quit' = App beenden)
+  const ov=$('#leave-ov'); LEAVE_KIND=kind==='quit'?'quit':'leave'; if(!ov) return LEAVE_KIND==='quit'?appQuit():leaveTable();
+  $('#leave-title').textContent=LEAVE_KIND==='quit'?'Kniffelrunde beenden?':'Tisch wirklich verlassen?';
+  ov.querySelector('[data-leave="go"]').textContent=LEAVE_KIND==='quit'?'Beenden':'Verlassen';
   $('#leave-desc').textContent=leaveText(); ov.hidden=false; const b=ov.querySelector('[data-leave="stay"]'); b&&b.focus({preventScroll:true}); }
-function leaveClose(go){ const ov=$('#leave-ov'); if(!ov||ov.hidden) return; ov.hidden=true; if(go){ leaveTable(); return; }
+function appQuit(){ // Tisch sauber verlassen (höchstens 0,8 s warten), dann Fenster zu
+  let pr=Promise.resolve();
+  if(S.mode!=='start'){ const t=net.table; if(t){ net.table=null; pr=Promise.resolve(t.leave()).catch(()=>{}); } try{ leaveTable(); }catch(e){} }
+  Promise.race([pr,new Promise(r=>setTimeout(r,800))]).then(()=>{ window.close(); setTimeout(()=>{ try{ toast('Das Fenster ließ sich nicht schließen – bitte mit Alt + F4.'); }catch(e){} },1000); }); }
+function leaveClose(go){ const ov=$('#leave-ov'); if(!ov||ov.hidden) return; ov.hidden=true; if(go){ LEAVE_KIND==='quit'?appQuit():leaveTable(); return; }
+  if(LEAVE_KIND==='quit'){ const q=$('#btn-quit'); if(q&&$('#end').hidden){ q.focus({preventScroll:true}); return; } }
   const b=$('#btn-leave'), endOpen=!$('#end').hidden; if(b&&!b.hidden&&!endOpen) b.focus({preventScroll:true}); else { const f=$('#end button'); f&&endOpen&&f.focus({preventScroll:true}); } }
 document.addEventListener('click',e=>{ const ov=$('#leave-ov'); if(!ov||ov.hidden) return; const t=e.target.closest&&e.target.closest('[data-leave]'); if(t) leaveClose(t.dataset.leave==='go'); else if(e.target===ov) leaveClose(false); });
 document.addEventListener('keydown',e=>{ const ov=$('#leave-ov'); if(!ov||ov.hidden) return; e.stopImmediatePropagation(); // nichts hinter dem Dialog auslösen (Würfeln, Halten …); Enter/Leertaste lösen nur den Knopf aus
@@ -5503,6 +5516,7 @@ document.addEventListener('click',e=>{
     case 'btn-create': audio(); createTable(); break;
     case 'btn-solo': audio(); startSolo(null); break;
     case 'btn-leave': leaveAsk(); break;
+    case 'btn-quit': leaveAsk('quit'); break;
     case 'btn-wait-cancel': leaveTable(); break;
     case 'btn-roll': if(S.G&&S.G.ph==='end'&&S.mode==='table'){ S.endClosed=''; render(); const f=$('#end button'); f&&f.focus({preventScroll:true}); break; } doRoll(); break;
     case 'btn-bot': addBot(); break;
