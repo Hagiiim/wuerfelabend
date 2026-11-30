@@ -1066,6 +1066,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const clip = (s,n=14) => String(s||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,n);
 const store = { get(k){ try{ return localStorage.getItem('kr.'+k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem('kr.'+k,v); }catch(e){} } };
+{ // V97: neue Standardwerte (Atmo an, Katze aus) nur für neue Spieler; Bestehende behalten Atmo aus / Katze an, sofern nie umgestellt
+  if(store.get('defv')==null){ if(store.get('name')||store.get('stats')||store.get('skin')||store.get('clSeen')){ if(store.get('atmo')==null) store.set('atmo','0'); if(store.get('cat')==null) store.set('cat','1'); } store.set('defv','97'); } }
 const tabStore = { get(k){ try{ return sessionStorage.getItem('kr.'+k); }catch(e){ return null; } }, set(k,v){ try{ sessionStorage.setItem('kr.'+k,v); }catch(e){} } };
 const rnd6 = () => { try{ const u=new Uint32Array(1); crypto.getRandomValues(u); return 1+(u[0]%6); }catch(e){ return 1+Math.floor(Math.random()*6); } };
 const newId = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -1280,10 +1282,10 @@ const S = {
   pipfx: store.get('pipfx') || 'aus',
   pipfxDose: store.get('pipfxdose') || 'aus',
   table: store.get('table') || 'standard',
-  atmo: store.get('atmo')==='1',
+  atmo: store.get('atmo')!=='0',
   accent: /^#[0-9a-f]{6}$/i.test(store.get('accent')||'') ? store.get('accent') : '',
   modes: (()=>{ try{ const m=JSON.parse(store.get('modes')||'{}'); return {z:m.z?1:0,t:m.t===60?60:30,j:m.j?1:0,c:m.c?1:0,o:m.o?1:0,g:m.g?1:0,k:m.k?1:0,l:m.l?1:0,b:[0,1,2].includes(m.b)?m.b:1}; }catch(e){ return {z:0,t:30,j:0,c:0,o:0,g:0,k:0,l:0,b:1}; } })(),
-  cat: store.get('cat')!=='0',
+  cat: store.get('cat')==='1',
   reveal: store.get('reveal') || 'alle:leuchten',
   sound: store.get('sound')!=='0',
   mode:'start', code:null, solo:false, isHost:false,
@@ -1610,6 +1612,7 @@ function startSolo(restoreG){
   becomeHost(S.G); addBot();
 }
 const CL=[ // Änderungsprotokoll: neueste Version zuerst. Bei jeder neuen Version oben einen Eintrag ergänzen.
+  {v:97,d:'30.11.2026',items:['Neue Grundeinstellung für neue Spieler: Ton und Atmosphäre sind an, die Tischkatze ist aus. Wer schon gespielt hat, behält seine Einstellungen.']},
   {v:96,d:'30.11.2026',items:['Desktop-App: Knopf „Beenden“ oben rechts, damit man auch im Vollbild ohne Alt + F4 herauskommt.']},
   {v:95,d:'30.11.2026',items:['Neu: „Was ist neu?“ auf der Startseite zeigt alle Änderungen. Nach einem Update erscheint die Liste einmal von selbst.','Neu: kleine Startanimation mit rollenden Würfeln. Abschaltbar unter Aussehen → Startanimation.']},
   {v:94,d:'29.11.2026',items:['Der rote Casino-Würfel gehört jetzt nur noch zum Glücksmodus. Bots bekommen ihn nicht mehr im normalen Spiel.','Lobby: „+ Bot“ und „Spiel starten“ stehen jetzt ganz oben, kein Scrollen mehr.','Beim Verlassen eines Tisches kommt erst eine Nachfrage.']},
