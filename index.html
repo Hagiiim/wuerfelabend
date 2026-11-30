@@ -1162,8 +1162,9 @@ function canClank(t,vol){
   if(SAMPLES) sampleHit(t,vol*0.18,SAMPLES.hard,2.1+r()*0.3,9500);
   if(big>0.35&&r()<0.5){ const t2=t+0.03+r()*0.05; hiss(t2,0.025,'bandpass',f0*3.3,6,big*0.06,0.001); ping(t2,f0*2.09,0.05,big*0.02); } // Nachscheppern
 }
+let SND_AT=-1e9;
 function hit(t,vol,kind,prof){
-  const a=AC; if(!a) return; loadSamples();
+  SND_AT=performance.now(); const a=AC; if(!a) return; loadSamples();
   if(prof===undefined) prof=kind==='soft'?'knit':(kind==='ui'?null:DICE_SND);
   t=Math.max(a.currentTime,t);
   if(SAMPLES){
@@ -1256,7 +1257,7 @@ function boom(t,vol){
   const sg=a.createGain(); sg.gain.setValueAtTime(0.0001,t); sg.gain.exponentialRampToValueAtTime(vol*0.9,t+0.01); sg.gain.exponentialRampToValueAtTime(0.0001,t+1.3);
   sub.connect(sg).connect(o); sub.start(t); sub.stop(t+1.35);
 }
-function sparkle(t,vol){
+function sparkle(t,vol){ SND_AT=performance.now();
   const a=AC, o=out(), rv=reverb();
   const n=noiseSrc(0.5), hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=4200;
   const g=a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol*0.5,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
@@ -1267,13 +1268,10 @@ function sparkle(t,vol){
 }
 function kniffelRollSound(){ if(!soundOk()) return; boom(AC.currentTime+0.02,0.85); }
 function kniffelScoreSound(){ if(!soundOk()) return; const t=AC.currentTime+0.02; sparkle(t,0.8); boom(t+0.07,0.6); }
-function uiClick(){ // leises „Tock“ für Hauptknöpfe (V98)
-  audio(); if(!soundOk()) return; const a=AC, t=a.currentTime+0.003, o=a.createOscillator(), g=a.createGain(), lp=a.createBiquadFilter();
-  o.type='triangle'; o.frequency.setValueAtTime(880,t); o.frequency.exponentialRampToValueAtTime(420,t+0.07); lp.type='lowpass'; lp.frequency.value=2400;
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.1,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+0.11);
-  o.connect(lp).connect(g).connect(out()); o.start(t); o.stop(t+0.13); }
+function uiClick(){ // Klickton = Garderoben-Sound (V99)
+  audio(); if(!soundOk()) return; hit(AC.currentTime+0.005,0.3,'dice'); }
 function tones(freqs,step=0.09,dur=0.16,vol=0.12,type='triangle'){
-  const a=AC; if(!a||!S.sound||a.state!=='running') return;
+  SND_AT=performance.now(); const a=AC; if(!a||!S.sound||a.state!=='running') return;
   freqs.forEach((fq,i)=>{ const t=a.currentTime+i*step; const o=a.createOscillator(); o.type=type; o.frequency.value=fq; const g=a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(out()); o.start(t); o.stop(t+dur+0.02); });
 }
 
@@ -1617,6 +1615,7 @@ function startSolo(restoreG){
   becomeHost(S.G); addBot();
 }
 const CL=[ // Änderungsprotokoll: neueste Version zuerst. Bei jeder neuen Version oben einen Eintrag ergänzen.
+  {v:99,d:'30.11.2026',items:['Alle Knöpfe und Reiter ohne eigenen Ton klicken jetzt mit dem Garderoben-Geräusch, auch Spielen, Aussehen und Erfolge. Es ersetzt das bisherige Klickgeräusch.']},
   {v:98,d:'30.11.2026',items:['Desktop-App: Startanimation mit Klang – drei Würfel klackern, dann ein heller Akkord beim Logo.','Die Hauptknöpfe (Solo gegen Bots, Tisch eröffnen, Beitreten, + Bot, Spiel starten, Nochmal, Verlassen, Beenden) machen ein leises Klickgeräusch. Beides folgt dem Ton-Schalter.','Der Verlauf-Würfel „Abendrot“ heißt jetzt „Vice Dice“.']},
   {v:97,d:'30.11.2026',items:['Neue Grundeinstellung für neue Spieler: Ton und Atmosphäre sind an, die Tischkatze ist aus. Wer schon gespielt hat, behält seine Einstellungen.']},
   {v:96,d:'30.11.2026',items:['Desktop-App: Knopf „Beenden“ oben rechts, damit man auch im Vollbild ohne Alt + F4 herauskommt.']},
@@ -5527,7 +5526,7 @@ document.addEventListener('click',e=>{
     case 'btn-leave': uiClick(); leaveAsk(); break;
     case 'btn-quit': uiClick(); leaveAsk('quit'); break;
     case 'btn-wait-cancel': leaveTable(); break;
-    case 'btn-roll': if(S.G&&S.G.ph==='end'&&S.mode==='table'){ S.endClosed=''; render(); const f=$('#end button'); f&&f.focus({preventScroll:true}); break; } doRoll(); break;
+    case 'btn-roll': if(S.G&&S.G.ph==='end'&&S.mode==='table'){ uiClick(); S.endClosed=''; render(); const f=$('#end button'); f&&f.focus({preventScroll:true}); break; } doRoll(); break;
     case 'btn-bot': uiClick(); addBot(); break;
     case 'btn-start': uiClick(); hostStart(); break;
     case 'btn-again': uiClick(); hostStart(); break;
@@ -5550,7 +5549,13 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{ const t=e.target; if(t.closest('.skin-edit') && S.skinEdit) commitDraft(); });
 
 $('#name-in').addEventListener('input',e=>{ S.name=clip(e.target.value); store.set('name',S.name); clearTimeout(S.nameT); S.nameT=setTimeout(pushLobby,500); });
-$('#join-form').addEventListener('submit',e=>{ e.preventDefault(); if(!requireName()) return; uiClick(); joinTable($('#code-in').value,null); });
+let CLICK_AT=0, CLICK_EL=null; // Ziel schon in der Capture-Phase merken – render() kann das angeklickte Symbol danach ersetzen
+window.addEventListener('click',e=>{ CLICK_AT=performance.now(); const t=e.target; CLICK_EL=t&&t.closest?t.closest('button,[role="tab"],[role="button"],input[type="checkbox"],input[type="radio"],summary,label.acc-custom'):null; },true);
+document.addEventListener('click',()=>{ // V99: Garderoben-Sound für alle Knöpfe/Reiter ohne eigenen Ton
+  const el=CLICK_EL; CLICK_EL=null; if(!el) return;
+  if(el.disabled||el.closest('#btn-roll,.die,.pick-btn,#btn-sound,#intro,[data-pipfx]:not([data-pipfx="aus"]),[data-pipfxd]:not([data-pipfxd="aus"])')) return; // Würfeln, Würfel, Punkte, Ton-Knopf, Augen-Effekt-Vorschau: eigener Ton
+  if(SND_AT>=CLICK_AT) return; uiClick(); }); // hat dieser Klick schon einen Ton ausgelöst?
+$('#join-form').addEventListener('submit',e=>{ e.preventDefault(); if(!requireName()) return; audio(); joinTable($('#code-in').value,null); });
 $('#code-in').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,''); });
 document.addEventListener('keydown',e=>{
   if(S.mode!=='table' || $('#scr-game').hidden || e.target.closest('input,textarea')) return;
