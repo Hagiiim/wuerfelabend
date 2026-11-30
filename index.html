@@ -581,7 +581,7 @@ img.art{width:100%;height:100%;display:block;object-fit:contain}
 
 <canvas id="ambience" aria-hidden="true"></canvas>
 <div id="intro" aria-hidden="true"><div class="intro-in"><div class="intro-dice"><div class="idie" style="--d:0s;--r:-7deg;--x:-55vw"><i></i><s></s><i></i><s></s><i></i><s></s><i></i><s></s><i></i></div><div class="idie" style="--d:0.12s;--r:5deg;--x:-48vw"><i></i><s></s><i></i><s></s><i></i><s></s><i></i><s></s><i></i></div><div class="idie" style="--d:0.24s;--r:-3deg;--x:-41vw"><i></i><s></s><i></i><s></s><i></i><s></s><i></i><s></s><i></i></div></div><div class="intro-logo">Kniffelrunde</div></div></div>
-<script>(function(){var el=document.getElementById('intro');try{if(localStorage.getItem('kr.intro')==='0'){el.remove();window.__introEnd=0;return;}}catch(e){}var t0=Date.now(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,min=rm?1200:2300;window.__introEnd=t0+min+450;var fade=function(ms){if(!el.isConnected||el.classList.contains('fade'))return;el.classList.add('fade');el.style.animationDuration=ms+'ms';window.__introEnd=Date.now()+ms;setTimeout(function(){el.remove();},ms);};window.__introReady=function(){var w=Math.max(0,t0+min-Date.now());window.__introEnd=Date.now()+w+450;setTimeout(function(){fade(450);},w);};el.addEventListener('click',function(){fade(220);});document.addEventListener('keydown',function(){fade(220);},{once:true});setTimeout(function(){if(el.isConnected)el.remove();},9000);})();</script>
+<script>(function(){var el=document.getElementById('intro');try{if(localStorage.getItem('kr.intro')==='0'){el.remove();window.__introEnd=0;return;}}catch(e){}var t0=Date.now(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,min=rm?1200:2300;window.__introEnd=t0+min+450;var snd=null;try{if(/\bKniffelrunde\/[\d.]+ .*\bElectron\//.test(navigator.userAgent)&&window.top===window&&!window.claude&&localStorage.getItem('kr.sound')!=='0'){var AC0=window.AudioContext||window.webkitAudioContext;if(AC0){var ac=new AC0();var shutd=false;var shut=function(){if(shutd)return;shutd=true;try{var q=ac.close();if(q&&q.catch)q.catch(function(){});}catch(e){}};var gone=false;var go=function(){if(gone)return;gone=true;if(ac.state!=='running'){shut();return;}snd=ac;var M=ac.createGain();M.gain.value=0.55;M.connect(ac.destination);snd.m=M;var m=null,base=0;var mk=function(){var g=ac.createGain();g.connect(M);return g;};var nb=ac.createBuffer(1,Math.floor(ac.sampleRate*0.05),ac.sampleRate),nd=nb.getChannelData(0);for(var i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*Math.pow(1-i/nd.length,2);var clack=function(at,v,f){var t=base+at;if(t<ac.currentTime)return;var n=ac.createBufferSource();n.buffer=nb;var bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=2.5;var g=ac.createGain();g.gain.setValueAtTime(v*0.9,t);g.gain.exponentialRampToValueAtTime(0.0008,t+0.045);n.connect(bp).connect(g).connect(m);n.start(t);n.stop(t+0.06);var o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*0.16,t);o.frequency.exponentialRampToValueAtTime(f*0.1,t+0.05);var g2=ac.createGain();g2.gain.setValueAtTime(v*0.35,t);g2.gain.exponentialRampToValueAtTime(0.0008,t+0.06);o.connect(g2).connect(m);o.start(t);o.stop(t+0.07);};var tone=function(at,f,v,d,ty){var t=base+at;if(t<ac.currentTime)return;var o=ac.createOscillator();o.type=ty||'triangle';o.frequency.value=f;var g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(m);o.start(t);o.stop(t+d+0.05);};var sched=function(){if(!rm){[0,0.12,0.24].forEach(function(d,k){var f=2600+k*450;clack(d+0.2,0.22,f*1.1);clack(d+0.34,0.3,f*0.9);clack(d+0.47,0.26,f*1.05);clack(d+0.62,0.85,f);clack(d+0.98,0.3,f*0.95);});}var L=rm?0.2:1.02;[523.25,659.25,783.99,1046.5].forEach(function(f,k){tone(L+k*0.035,f,0.1,1.5);});tone(L,261.63,0.06,1.4,'sine');if(!rm){[2093,2637,3136,4186].forEach(function(f,k){tone(1.38+k*0.07,f,0.025,0.35,'sine');});}setTimeout(function(){shut();},4200);};requestAnimationFrame(function(ts){if(!el.isConnected||el.classList.contains('fade')){shut();return;}var bA=ac.currentTime+0.05-Math.min(0.5,Math.max(0,(performance.now()-ts)/1000)),gA=mk();m=gA;base=bA;sched();var an=null;try{var tg=el.querySelector(rm?'.intro-logo':'.idie');an=tg&&tg.getAnimations?tg.getAnimations()[0]:null;}catch(e){}if(an&&an.ready){an.ready.then(function(){if(an.startTime==null)return;var bB=ac.currentTime-Math.max(0,(performance.now()-an.startTime)/1000);if(Math.abs(bB-bA)>0.1&&ac.currentTime<bA+0.15){var t=ac.currentTime;gA.gain.setValueAtTime(1,t);gA.gain.linearRampToValueAtTime(0,t+0.01);m=mk();base=bB;sched();}},function(){});}});};if(ac.state==='running')go();else{var r=ac.resume();var tm=setTimeout(go,350);if(r&&r.then)r.then(function(){clearTimeout(tm);go();},function(){});}}}}catch(e){}var hush=function(ms){if(!snd||!snd.m)return;try{var t=snd.currentTime;snd.m.gain.cancelScheduledValues(t);snd.m.gain.setValueAtTime(snd.m.gain.value,t);snd.m.gain.linearRampToValueAtTime(0,t+ms/1000);}catch(e){}};var fade=function(ms){if(!el.isConnected||el.classList.contains('fade'))return;if(ms<400)hush(ms);el.classList.add('fade');el.style.animationDuration=ms+'ms';window.__introEnd=Date.now()+ms;setTimeout(function(){el.remove();},ms);};window.__introReady=function(){var w=Math.max(0,t0+min-Date.now());window.__introEnd=Date.now()+w+450;setTimeout(function(){fade(450);},w);};el.addEventListener('click',function(){fade(220);});document.addEventListener('keydown',function(){fade(220);},{once:true});setTimeout(function(){if(el.isConnected)el.remove();},9000);})();</script>
 <header class="top">
   <div class="brand"><span class="brand-die" aria-hidden="true"><i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i><i></i><i class="p"></i></span>Kniffelrunde</div>
   <div class="top-actions">
@@ -1267,6 +1267,11 @@ function sparkle(t,vol){
 }
 function kniffelRollSound(){ if(!soundOk()) return; boom(AC.currentTime+0.02,0.85); }
 function kniffelScoreSound(){ if(!soundOk()) return; const t=AC.currentTime+0.02; sparkle(t,0.8); boom(t+0.07,0.6); }
+function uiClick(){ // leises „Tock“ für Hauptknöpfe (V98)
+  audio(); if(!soundOk()) return; const a=AC, t=a.currentTime+0.003, o=a.createOscillator(), g=a.createGain(), lp=a.createBiquadFilter();
+  o.type='triangle'; o.frequency.setValueAtTime(880,t); o.frequency.exponentialRampToValueAtTime(420,t+0.07); lp.type='lowpass'; lp.frequency.value=2400;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.1,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+0.11);
+  o.connect(lp).connect(g).connect(out()); o.start(t); o.stop(t+0.13); }
 function tones(freqs,step=0.09,dur=0.16,vol=0.12,type='triangle'){
   const a=AC; if(!a||!S.sound||a.state!=='running') return;
   freqs.forEach((fq,i)=>{ const t=a.currentTime+i*step; const o=a.createOscillator(); o.type=type; o.frequency.value=fq; const g=a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(out()); o.start(t); o.stop(t+dur+0.02); });
@@ -1612,6 +1617,7 @@ function startSolo(restoreG){
   becomeHost(S.G); addBot();
 }
 const CL=[ // Änderungsprotokoll: neueste Version zuerst. Bei jeder neuen Version oben einen Eintrag ergänzen.
+  {v:98,d:'30.11.2026',items:['Desktop-App: Startanimation mit Klang – drei Würfel klackern, dann ein heller Akkord beim Logo.','Die Hauptknöpfe (Solo gegen Bots, Tisch eröffnen, Beitreten, + Bot, Spiel starten, Nochmal, Verlassen, Beenden) machen ein leises Klickgeräusch. Beides folgt dem Ton-Schalter.','Der Verlauf-Würfel „Abendrot“ heißt jetzt „Vice Dice“.']},
   {v:97,d:'30.11.2026',items:['Neue Grundeinstellung für neue Spieler: Ton und Atmosphäre sind an, die Tischkatze ist aus. Wer schon gespielt hat, behält seine Einstellungen.']},
   {v:96,d:'30.11.2026',items:['Desktop-App: Knopf „Beenden“ oben rechts, damit man auch im Vollbild ohne Alt + F4 herauskommt.']},
   {v:95,d:'30.11.2026',items:['Neu: „Was ist neu?“ auf der Startseite zeigt alle Änderungen. Nach einem Update erscheint die Liste einmal von selbst.','Neu: kleine Startanimation mit rollenden Würfeln. Abschaltbar unter Aussehen → Startanimation.']},
@@ -3143,7 +3149,7 @@ Object.assign(SKINS,{
   sternbild:    {name:'Sternbild', cozy:'constellation', anim:true, snd:'glass', body:'#121848', pip:'#fff3c4', pipEdge:'#ffe6a0', rough:0.3, bumpScale:0.01, env:0.5, swatch:'background:radial-gradient(circle at 30% 30%,#fff3c4 0 6%,transparent 8%),radial-gradient(circle at 70% 70%,#fff3c4 0 6%,transparent 8%),linear-gradient(135deg,transparent 46%,rgba(255,228,160,.7) 48% 52%,transparent 54%),linear-gradient(#0b1236,#1b1f5a)'},
   globus:       {name:'Globus', cozy:'globe', body:'#2a78c8', pip:'#ffffff', pipEdge:'#1a3050', rough:0.32, bumpScale:0.02, env:0.7, swatch:'background:radial-gradient(ellipse 30% 22% at 35% 40%,#4f9e44 0 90%,transparent 100%),radial-gradient(ellipse 22% 30% at 68% 64%,#4f9e44 0 90%,transparent 100%),radial-gradient(circle at 40% 35%,#4aa6ec,#14508e)'},
   holoprisma:   {name:'Holo-Prisma', cozy:'holo', anim:true, snd:'glass', body:'#f6f4fa', pip:'#f0b730', pipEdge:'#3a2810', rough:0.1, bumpScale:0.02, env:1.0, swatch:'background:radial-gradient(circle,#f0b730 0 14%,#3a2810 15% 18%,transparent 19%),conic-gradient(from 30deg,#ffc8e8,#fff0a8,#bff7d6,#bfe2ff,#dcc8ff,#ffc8e8);box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #c9a24a'},
-  abendrot:{name:'Abendrot', body:'#D92ACF', pattern:'gradient', grad:[[0,'#4861D3'],[0.08,'#7D3AC3'],[0.21,'#A434C7'],[0.32,'#D92ACF'],[0.47,'#EF4AB5'],[0.76,'#F17D73'],[1,'#F6B462']], gradDark:0.36, pip:'#ffffff', pipEdge:'#b9aec4', rough:0.34, pipRough:0.45, metal:0, pipMetal:0, clear:0.55, env:0.35, swatch:'background:linear-gradient(180deg,#4861D3 0%,#7D3AC3 8%,#A434C7 21%,#D92ACF 32%,#EF4AB5 47%,#F17D73 76%,#F6B462 100%)'},
+  abendrot:{name:'Vice Dice', body:'#D92ACF', pattern:'gradient', grad:[[0,'#4861D3'],[0.08,'#7D3AC3'],[0.21,'#A434C7'],[0.32,'#D92ACF'],[0.47,'#EF4AB5'],[0.76,'#F17D73'],[1,'#F6B462']], gradDark:0.36, pip:'#ffffff', pipEdge:'#b9aec4', rough:0.34, pipRough:0.45, metal:0, pipMetal:0, clear:0.55, env:0.35, swatch:'background:linear-gradient(180deg,#4861D3 0%,#7D3AC3 8%,#A434C7 21%,#D92ACF 32%,#EF4AB5 47%,#F17D73 76%,#F6B462 100%)'},
 });
 /* Oberkategorien: ein Klick öffnet die Farbauswahl der Kategorie. Neue Farbe = Schlüssel in 'keys' ergänzen. */
 const SKIN_GROUPS=[
@@ -5505,7 +5511,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.skinedit){ audio(); if(S.skinEdit && S.skinEdit.group===t.dataset.skinedit){ S.skinEdit=null; render(); } else openEditor(t.dataset.skinedit); return; }
   if(t.dataset.separt){ if(S.skinEdit){ S.skinEdit.part=t.dataset.separt; render(); } return; }
   if(t.dataset.skin){ audio(); if(skinLocked(t.dataset.skin)){ chooseSkin(t.dataset.skin); return; } S.skinEdit=null; chooseSkin(t.dataset.skin); if(soundOk()){ const pr=sndOf(S.skin), a0=AC.currentTime+0.005, p0=DICE_SNDP; DICE_SNDP=getSkin(S.skin).sndPitch||1; hit(a0,0.55,'hard',pr); hit(a0+0.11,0.3,'dice',pr); DICE_SNDP=p0; } return; }
-  if(t.dataset.join){ if(!requireName()) return; audio(); joinTable(t.dataset.join,null); return; }
+  if(t.dataset.join){ if(!requireName()) return; uiClick(); joinTable(t.dataset.join,null); return; }
   if(t.dataset.rmbot){ const G=S.G; if(S.isHost&&G&&G.ph==='lobby'){ G.pl=G.pl.filter(p=>p.k!==t.dataset.rmbot); publish(); } return; }
   if(t.dataset.cat!=null){ pick(Number(t.dataset.cat), t.dataset.to||null); return; }
   if(t.dataset.rx){ sendReaction(t.dataset.rx); return; }
@@ -5516,15 +5522,15 @@ document.addEventListener('click',e=>{
   if(t.dataset.accent){ audio(); setAccent(t.dataset.accent==='-'?'':t.dataset.accent); return; }
   switch(t.id){
     case 'btn-skip': { const G=S.G; if(S.isHost&&G&&G.ph==='play'){ const p=G.pl[G.tu]; if(p&&p.off) autoFinish(); } break; }
-    case 'btn-create': audio(); createTable(); break;
-    case 'btn-solo': audio(); startSolo(null); break;
-    case 'btn-leave': leaveAsk(); break;
-    case 'btn-quit': leaveAsk('quit'); break;
+    case 'btn-create': uiClick(); createTable(); break;
+    case 'btn-solo': uiClick(); startSolo(null); break;
+    case 'btn-leave': uiClick(); leaveAsk(); break;
+    case 'btn-quit': uiClick(); leaveAsk('quit'); break;
     case 'btn-wait-cancel': leaveTable(); break;
     case 'btn-roll': if(S.G&&S.G.ph==='end'&&S.mode==='table'){ S.endClosed=''; render(); const f=$('#end button'); f&&f.focus({preventScroll:true}); break; } doRoll(); break;
-    case 'btn-bot': addBot(); break;
-    case 'btn-start': audio(); hostStart(); break;
-    case 'btn-again': audio(); hostStart(); break;
+    case 'btn-bot': uiClick(); addBot(); break;
+    case 'btn-start': uiClick(); hostStart(); break;
+    case 'btn-again': uiClick(); hostStart(); break;
     case 'btn-recap': recapOpen(); break;
     case 'btn-whatsnew': clOpen('all'); break;
     case 'btn-recap-back': recapClose(); break;
@@ -5544,7 +5550,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{ const t=e.target; if(t.closest('.skin-edit') && S.skinEdit) commitDraft(); });
 
 $('#name-in').addEventListener('input',e=>{ S.name=clip(e.target.value); store.set('name',S.name); clearTimeout(S.nameT); S.nameT=setTimeout(pushLobby,500); });
-$('#join-form').addEventListener('submit',e=>{ e.preventDefault(); if(!requireName()) return; audio(); joinTable($('#code-in').value,null); });
+$('#join-form').addEventListener('submit',e=>{ e.preventDefault(); if(!requireName()) return; uiClick(); joinTable($('#code-in').value,null); });
 $('#code-in').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,''); });
 document.addEventListener('keydown',e=>{
   if(S.mode!=='table' || $('#scr-game').hidden || e.target.closest('input,textarea')) return;
