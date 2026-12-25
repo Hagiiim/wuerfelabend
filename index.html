@@ -1613,6 +1613,7 @@ async function joinTable(code, restoreG){
   if(!net.room){ toast('Online-Tische sind hier nicht verfügbar.'); return; }
   code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
   if(code.length!==4){ toast('Der Code hat 4 Buchstaben.'); return; }
+  if(S.lastCode!==code) tableForget(); // zurück an denselben Tisch: alles behalten
   S.mode='table'; S.solo=false; S.code=code; S.G=null; S.isHost=false; S.joinedAt=Date.now(); S.readyFor=0; S.lastN.clear(); S.rxSeen.clear(); S.lastScoreN=null; S.endClosed='';
   chatReset(code);
   render();
@@ -1633,12 +1634,13 @@ function createTable(){
 }
 function startSolo(restoreG){
   if(!requireName()) return;
-  S.mode='table'; S.solo=true; S.code='SOLO'; S.isHost=true; S.lastN.clear(); S.lastScoreN=null; S.endClosed='';
+  tableForget(); S.mode='table'; S.solo=true; S.code='SOLO'; S.isHost=true; S.lastN.clear(); S.lastScoreN=null; S.endClosed='';
   if(restoreG){ S.G=restoreG; publish(); return; }
   S.G=newGame('SOLO'); S.G.o.t=0; // Solo: immer ohne Zeitlimit
   becomeHost(S.G); addBot();
 }
 const CL=[ // Änderungsprotokoll: neueste Version zuerst. Bei jeder neuen Version oben einen Eintrag ergänzen.
+  {v:101,d:'25.12.2026',items:['Behoben: Wenn du nach einer Partie den Tisch verlässt und gleich einen neuen aufmachst, zählt die nächste Partie jetzt richtig: Erfahrungspunkte, Statistik und Abzeichen.']},
   {v:100,d:'22.12.2026',items:['Neu: „So geht’s“ auf der Startseite und in der Lobby erklärt Ziel, Zug, alle Felder und die Modi.','Geht der Gastgeber, übernimmt jetzt zuverlässig jemand anderes den Tisch, auch wenn vorher schon ein Mitspieler abgestürzt ist.','Würfeln geht jetzt erst, wenn du wirklich dran bist: Zuerst läuft die Einblendung zum letzten Eintrag zu Ende, dann kommen „Du bist dran!“ und der Würfel-Knopf gleichzeitig. Der Zug-Timer wartet mit.','Neu im Block: Fahr mit der Maus über eingetragene Punkte, dann siehst du die Würfel dazu, bei dir und bei allen anderen. Am Handy tippst du die Punkte an.','Neu in der Lobby: Wer mitspielt, drückt „Bereit“. Alle sehen am Platz, wer bereit ist, und der Gastgeber sieht, wer noch fehlt. Starten kann er trotzdem jederzeit.','Neu im Endstand: „Revanche“ bringt alle zurück in die Lobby. Dort lassen sich Modi, Bots und Stimmung ändern, bevor es weitergeht. „Nochmal spielen“ startet wie bisher sofort die nächste Partie.','Webseite und Desktop-App: Geht der Gastgeber, übernimmt jetzt wirklich der nächste Spieler den Tisch.','Die Partie passt sich jetzt jedem Bildschirm an: Am Computer und Tablet ist alles ohne Scrollen zu sehen, auf großen Bildschirmen wird alles größer. Auf dem Handy sind die Felder im Block groß genug zum Antippen – reicht der Platz nicht, scrollst du nur im Block, Schale und Würfeln-Knopf bleiben stehen.','Konto: Mit E-Mail und Passwort anmelden (Startseite, unter deinem Namen). Level, Erfolge, Statistik, Duelle und dein Aussehen sind dann auf jedem Gerät gleich – auf der Webseite, in der Desktop-App. Ohne Konto spielst du wie bisher.','Desktop-App: Der Beenden-Hinweis nennt je nach Rechner die passende Tastenkombination.']},
   {v:99,d:'30.11.2026',items:['Alle Knöpfe und Reiter ohne eigenen Ton klicken jetzt mit dem Garderoben-Geräusch, auch Spielen, Aussehen und Erfolge. Es ersetzt das bisherige Klickgeräusch.']},
   {v:98,d:'30.11.2026',items:['Desktop-App: Startanimation mit Klang – drei Würfel klackern, dann ein heller Akkord beim Logo.','Die Hauptknöpfe (Solo gegen Bots, Tisch eröffnen, Beitreten, + Bot, Spiel starten, Nochmal, Verlassen, Beenden) machen ein leises Klickgeräusch. Beides folgt dem Ton-Schalter.','Der Verlauf-Würfel „Abendrot“ heißt jetzt „Vice Dice“.']},
@@ -1721,12 +1723,14 @@ document.addEventListener('keydown',e=>{ const ov=$('#leave-ov'); if(!ov||ov.hid
   if(e.key==='Escape'||e.key==='Tab') e.preventDefault();
   if(e.key==='Escape'){ leaveClose(false); return; }
   if(e.key==='Tab'){ const f=[...ov.querySelectorAll('button')]; const i=f.indexOf(document.activeElement); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus(); } },true);
+function tableForget(){ // V101: Merker der alten Partie löschen – Partienummern fangen an jedem Tisch wieder bei 1 an, sonst zählt die nächste Partie nicht
+  ['mlogKey','statEndKey','rbKey','countDone','endShownKey','xpGain','xpAnimKey','xpDone','xpToast','rbRecs','lastTurnKey'].forEach(k=>{ S[k]=null; }); S.sawPlay=false; S.xpRun=(S.xpRun||0)+1; }
 function leaveTable(){
   { const ov=$('#leave-ov'); if(ov) ov.hidden=true; }
   if(net.table){ const t=net.table; net.table=null; t.leave().catch(()=>{}); }
   try{ setStartTab('play'); }catch(e){}
   try{ const G=S.G; if(G&&S.mode==='table'&&G.ph==='play') store.set('vsPic',String((vsPicIdx()+1)%7)); }catch(e){} // abgebrochene Partie: nächstes Motiv
-  S.mode='start'; S.code=null; S.solo=false; S.isHost=false; S.G=null; S.lastG=null; S.pending=null; S.armed=null; S.lastScoreN=null;
+  S.lastCode=S.solo?null:S.code; S.mode='start'; S.code=null; S.solo=false; S.isHost=false; S.G=null; S.lastG=null; S.pending=null; S.armed=null; S.lastScoreN=null;
   chatReset(null);
   pushLobby(); render();
 }
